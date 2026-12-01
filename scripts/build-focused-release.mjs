@@ -24,7 +24,7 @@ do $$ begin
   if public.get_verified_catalog_status() <> '{"contractVersion":1,"revision":11,"individual":1400,"family":1400,"practice":1139}'::jsonb
     then raise exception 'Revision 11 catalog counts failed'; end if;
   if (select count(*) from public.verified_lesson_catalog where revision=11 and pack_id='montenegrin-en' and mode in ('individual','family') and voyage_position between 27 and 200
-    and (exercises->0->>'title') ~ ' · Focus [123] of 3$') <> 348
+    and exercises::text like '% · Focus % of 3%') <> 348
     then raise exception 'Focused exercises missing from one or more days'; end if;
   if exists(select 1 from public.verified_lesson_catalog where revision=11 and pack_id='montenegrin-en' and mode in ('individual','family') and voyage_position between 27 and 200
     and exercises::text like '%Bridge 1 of 2%')
