@@ -11,7 +11,7 @@ describe('Sentence-led focused lessons', () => {
   it('provides on-subject sentences for every focused day without changing revision-7 sessions', () => {
     for (let day = 27; day <= 200; day++) {
       const lesson = VOYAGE_LESSONS[day - 1];
-      const allocation = getDailyVocabularyAllocation(lesson);
+      const allocation = getDailyVocabularyAllocation(lesson, { rotated:false });
       const pack = getSentencePractice(allocation);
       expect(pack).toBeTruthy();
       expect(allocation.focusSourceDay).toBeGreaterThanOrEqual(pack.firstSourceDay);

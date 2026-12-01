@@ -1,4 +1,4 @@
-import { DAILY_PLANS, PILOT_DAILY_PLANS, PILOT_SENTENCE_FRAMES, DAILY_SENTENCE_REVISION, DAILY_CUMULATIVE_REVISION, getFocusedPilotMetadata, getFocusedPilotWordIds } from '../content/daily-plans.js';
+import { DAILY_PLANS, PILOT_DAILY_PLANS, PILOT_SENTENCE_FRAMES, DAILY_SENTENCE_REVISION, DAILY_CUMULATIVE_REVISION, DAILY_THEME_ROTATION_REVISION, LATEST_CATALOG_REVISION, getFocusedPilotMetadata, getFocusedPilotWordIds } from '../content/daily-plans.js';
 import { buildCumulativeSentencePack } from './cumulative-sentences.js';
 import { getSentencePractice } from './sentence-practice.js';
 import { validateDailyPlan, dailyVocabularySteps } from './daily-vocabulary.js';
@@ -294,7 +294,7 @@ export function getPilotDailyVocabularyPlan() {
   return PILOT_DAILY_PLANS[LANGUAGE_PACK.id] || null;
 }
 
-export function getDailyVocabularyAllocation(lesson, { focused = true, cumulative = false } = {}) {
+export function getDailyVocabularyAllocation(lesson, { focused = true, cumulative = false, rotated = true } = {}) {
   if (!VOYAGE_LESSONS.some(candidate => candidate.id === lesson.id)) return null;
   const approved = getDailyVocabularyPlan();
   if (approved) return validateDailyPlan(approved, VOYAGE_LESSONS.map(candidate => candidate.id)).get(lesson.id);
@@ -303,7 +303,7 @@ export function getDailyVocabularyAllocation(lesson, { focused = true, cumulativ
   const ids = Array.from({ length: pilot.endDay - pilot.startDay + 1 }, (_, index) => `voyage-${pilot.startDay + index}`);
   const allocations = validateDailyPlan(pilot, ids, { requireReview: false });
   const base = allocations.get(lesson.id);
-  const metadata = focused ? getFocusedPilotMetadata(pilot, lesson.id) : null;
+  const metadata = focused ? getFocusedPilotMetadata(pilot, lesson.id, { rotated }) : null;
   if (!metadata) return { ...base, pilot: true };
   const inventory = new Map(pilot.vocabulary.map(item => [item.id, item]));
   const focusItems = getFocusedPilotWordIds(metadata).map(id => inventory.get(id));
@@ -311,7 +311,7 @@ export function getDailyVocabularyAllocation(lesson, { focused = true, cumulativ
   // Use the actual focused schedule: authored source days no longer match voyage days.
   for (const earlier of pilot.lessons) {
     if (earlier.id === lesson.id) break;
-    const earlierFocus = getFocusedPilotMetadata(pilot, earlier.id);
+    const earlierFocus = getFocusedPilotMetadata(pilot, earlier.id, { rotated });
     const wordIds = earlierFocus ? getFocusedPilotWordIds(earlierFocus) : earlier.newWordIds;
     wordIds.forEach(id => introduced.add(id));
   }
@@ -341,8 +341,8 @@ export function getDailyVocabularyAllocation(lesson, { focused = true, cumulativ
 }
 
 export function generateSession(lesson, completedTopicIds, options = {}) {
-  const revision = options.catalogRevision ?? DAILY_CUMULATIVE_REVISION;
-  const allocation = getDailyVocabularyAllocation(lesson, { focused: revision >= 7, cumulative: revision >= DAILY_CUMULATIVE_REVISION });
+  const revision = options.catalogRevision ?? LATEST_CATALOG_REVISION;
+  const allocation = getDailyVocabularyAllocation(lesson, { focused: revision >= 7, cumulative: revision >= DAILY_CUMULATIVE_REVISION, rotated: revision >= DAILY_THEME_ROTATION_REVISION });
   if (allocation) return dailyVocabularySteps({ ...allocation, sentencePractice: revision >= DAILY_CUMULATIVE_REVISION ? allocation.sentencePractice : revision >= DAILY_SENTENCE_REVISION ? getSentencePractice(allocation) : null }, { buildQuiz, buildMatch, shuffle, random: options.random || Math.random });
   const steps = [];
   const random = options.random || Math.random;

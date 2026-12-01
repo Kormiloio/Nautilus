@@ -1,4 +1,4 @@
-import { DAILY_PILOT_REVISION, DAILY_VOCABULARY_REVISION, DAILY_SENTENCE_REVISION, DAILY_CUMULATIVE_REVISION } from '../content/daily-plans.js';
+import { DAILY_PILOT_REVISION, DAILY_VOCABULARY_REVISION, DAILY_SENTENCE_REVISION, DAILY_CUMULATIVE_REVISION, DAILY_THEME_ROTATION_REVISION, LATEST_CATALOG_REVISION } from '../content/daily-plans.js';
 import { getSentencePractice } from './sentence-practice.js';
 import { dailyVocabularySteps, getDailyVocabularyRecap } from './daily-vocabulary.js';
 import { VOYAGE_LESSONS, getDailyVocabularyAllocation, buildQuiz, buildMatch, buildSentenceCompletion, createSeededRandom, getTopic, isBuildableSentence, shuffle } from './learning-engine.js';
@@ -84,9 +84,9 @@ export function getLessonRecap(lesson, learnedTopicIds = []) {
 
 export function buildFamilyPlaySteps(lesson, topic, sessionId, options = {}) {
   const random = createSeededRandom(`${sessionId}:${lesson.id}:family-full-session`);
-  const catalogRevision = options.catalogRevision ?? DAILY_CUMULATIVE_REVISION;
+  const catalogRevision = options.catalogRevision ?? LATEST_CATALOG_REVISION;
   const allocation = catalogRevision >= DAILY_VOCABULARY_REVISION
-    ? getDailyVocabularyAllocation(lesson, { focused: catalogRevision >= DAILY_PILOT_REVISION, cumulative: catalogRevision >= DAILY_CUMULATIVE_REVISION })
+    ? getDailyVocabularyAllocation(lesson, { focused: catalogRevision >= DAILY_PILOT_REVISION, cumulative: catalogRevision >= DAILY_CUMULATIVE_REVISION, rotated: catalogRevision >= DAILY_THEME_ROTATION_REVISION })
     : null;
   if (allocation) {
     const catchUpItems = allocation.focused ? [] : getCamajCatchUpItems(lesson, options.familyId);
