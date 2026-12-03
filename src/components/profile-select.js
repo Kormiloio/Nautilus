@@ -5,6 +5,12 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;'}[c]));
 }
 
+export function renderFamilyNotice(notice) {
+  return notice
+    ? `<p role="status" style="color: var(--teal); margin-bottom: 16px;">${escapeHtml(notice)}</p>`
+    : '';
+}
+
 export function renderProfileSelect(container, state, actions) {
   const storedProfiles = getProfiles();
   // Cloud family workspaces must never inherit prototype/local-only identities
@@ -104,7 +110,7 @@ export function renderProfileSelect(container, state, actions) {
       <div style="display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 480px;">
         ${authHeaderHtml}
         ${state.familyError ? `<p role="alert" style="color: var(--pink); margin-bottom: 16px;">${escapeHtml(state.familyError)}</p>` : ''}
-        ${state.familyNotice ? `<p role="status" style="color: var(--teal); margin-bottom: 16px;">${state.familyNotice}</p>` : ''}
+        ${renderFamilyNotice(state.familyNotice)}
 
         <div>
           <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 12px;">Learners</div>
