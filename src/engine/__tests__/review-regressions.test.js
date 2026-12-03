@@ -11,6 +11,7 @@ import { enqueueTransaction, triggerSync, getPendingProgressTransactions, getSyn
 import { listFamilies } from '../family-service.js';
 import { setActiveLanguagePack } from '../learning-engine.js';
 import { renderGuideProgressCard, renderProfilePill } from '../../components/dashboard.js';
+import { renderFamilyNotice } from '../../components/profile-select.js';
 
 const values = new Map();
 beforeEach(async () => {
@@ -79,6 +80,15 @@ describe('Code review regressions', () => {
     expect(html).not.toContain('<img');
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
     expect(html).toContain('⭐ 3 stars');
+  });
+
+  it('escapes family notices assembled from learner names and email addresses', () => {
+    const html = renderFamilyNotice(
+      '<img src=x onerror=alert(1)> is now linked to attacker@example.invalid as a learner.',
+    );
+    expect(html).not.toContain('<img');
+    expect(html).not.toContain('onerror=alert(1)>');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
 
   it('does not starve the controller heartbeat during five-second refreshes', () => {
